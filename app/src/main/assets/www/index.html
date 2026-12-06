@@ -15,7 +15,7 @@
 :root{color-scheme:dark;--bg:#161618;--panel:#222225;--card:#2B2B2F;--paper:#F5F4F1;--ink:#F5F4F1;--dk:#141416;--mute:#A3A3AA;
 --or1:#FFB067;--or2:#FF7A1A;--li1:#CDB9FB;--li2:#9B7BEA;--bl1:#7A9CF8;--bl2:#3563E9;--pk1:#F9B6D5;--pk2:#EE6FA8;--gr:#33C27A;--ye:#FFC94A}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .app{max-width:440px;margin:0 auto;padding:22px 18px 120px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
 .serif{font-family:Fraunces,Georgia,serif;font-weight:400}
 .mute{color:var(--mute);font-size:14px}
@@ -85,7 +85,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .tog::after{content:"";width:26px;height:26px;border-radius:50%;background:var(--paper);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
 .tog[aria-pressed=true]{background:var(--or2)}
 .tog[aria-pressed=true]::after{transform:translateX(24px)}
-input[type=text]{width:100%;height:50px;border-radius:16px;border:1px solid #38383E;background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
+input[type=text]{-webkit-user-select:text;user-select:text;width:100%;height:50px;border-radius:16px;border:1px solid #38383E;background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
 input[type=text]:focus{outline:2px solid var(--or1);border-color:transparent}
 .cta{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
 .btn{height:56px;border-radius:999px;border:0;font:600 16px Inter,sans-serif;cursor:pointer}
@@ -169,6 +169,21 @@ input[type=text]:focus{outline:2px solid var(--or1);border-color:transparent}
 .rmh{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:15px;padding:6px 4px 2px}
 .rc{background:var(--paper);color:var(--dk);font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
 .rec{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:20px;padding:12px 14px}
+.ins{display:grid;gap:10px}
+.ins-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ins-hero div{background:var(--paper);color:var(--dk);border-radius:20px;padding:12px}
+.ins-hero b{display:block;font:400 22px Fraunces,Georgia,serif}.ins-hero span{font-size:12px;color:#5D5D66}
+.ins-card{background:var(--panel);border-radius:24px;padding:14px 16px;display:grid;gap:10px}
+.ins-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}.ins-h em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute);text-align:right}
+.ins-row{display:grid;grid-template-columns:7.5em 1fr 2.6em;align-items:center;gap:10px;font-size:14px}
+.ins-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ins-v{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.ibar{height:10px;border-radius:9px;background:#2F2F34;overflow:hidden}.ibar i{display:block;height:100%;border-radius:9px;transform-origin:left;animation:barx .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes barx{from{transform:scaleX(0)}}
+.ins-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center}.ins-cols.w7{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ins-colb{height:90px;display:flex;align-items:flex-end;background:#26262B;border-radius:12px;overflow:hidden}
+.ins-colb i{display:block;width:100%;border-radius:12px;background:linear-gradient(180deg,#FF9B4A,#FF6B8A);transform-origin:bottom;animation:grow .8s cubic-bezier(.3,1.3,.5,1) both}
+.ins-cols small{display:block;font-size:11.5px;color:var(--mute);margin-top:6px}.ins-cols b{font-weight:600;font-size:14px}
+.ins-note{font-size:13.5px;color:#D8D8DD;background:#26262B;border-radius:14px;padding:10px 12px}
 .rn{flex:1}.rn b{display:block;font-weight:500}.rn small{color:var(--mute);font-size:13px}.rt2{color:var(--mute);font-size:14px}
 .fill svg{width:100%;height:100%;display:block}
 button:focus-visible,input:focus-visible{outline:2px solid var(--or1);outline-offset:2px}
@@ -313,6 +328,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or1);outline-of
   <div class="bar"><button class="ib" type="button" data-home aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Your practice</h2><span style="width:44px"></span></div>
   <div class="heat"><div class="hgrid" id="hgrid"></div><div class="hnav"><button class="ib sm" type="button" id="hPrev" aria-label="Earlier weeks"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="hRange"></span><button class="ib sm" type="button" id="hNext" aria-label="Later weeks"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
   <div class="kpis" id="kpis"></div>
+  <div class="sec"><h2>How you practise</h2></div>
+  <div id="insights" class="ins"></div>
   <div class="sec"><h2>Records</h2></div>
   <div id="records" class="rows"></div>
 </section>
@@ -1300,16 +1317,18 @@ function renderProgress() {
   const [cur, best] = streaks(), total = D.history.length, mins = D.history.reduce((a, h) => a + h.m, 0);
   const wk = weekDays().map((d) => keyOf(d)), wkMin = D.history.filter((h) => wk.includes(h.d)).reduce((a, h) => a + h.m, 0);
   const first = D.history.find((h) => h.t), goal = D.goal || 30, pct = Math.min(100, Math.round(wkMin / goal * 100));
-  const timed = D.history.filter((h) => h.t), avgMin = timed.length ? timed.reduce((a, h) => { const d = new Date(h.t); return a + d.getHours() * 60 + d.getMinutes(); }, 0) / timed.length : null;
-  const at = avgMin == null ? null : [Math.floor(avgMin / 60), Math.round(avgMin % 60)];
+  // usual time = the hour you most often start (an average of 7 AM and 10 PM would be a misleading 2:30 PM)
+  const timed = D.history.filter((h) => h.t), hrs = Array(24).fill(0); timed.forEach((h) => hrs[new Date(h.t).getHours()]++);
+  const topH = timed.length ? hrs.indexOf(Math.max(...hrs)) : -1, at = topH < 0 ? null : [topH, 0], atN = topH < 0 ? 0 : hrs[topH];
   const ico = { fire: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 2 1 3 3 3 3s1-4 0-7z"/>', check: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M8.5 13l2.5 2.5 4.5-5" fill="none" stroke="#141416" stroke-width="2"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" fill="none" stroke="#141416" stroke-width="2"/>', goal: '<path d="M7 4h10v4a5 5 0 0 1-10 0zM5 5H3v2a3 3 0 0 0 4 3M19 5h2v2a3 3 0 0 1-4 3M10 15h4v3h3v2H7v-2h3z"/>' };
   const tile = (i, label, val, foot, extra = '', attr = '') => `<button type="button" class="kpi" ${attr}><span class="kh"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ico[i]}</svg>${label}</span><b class="kv" data-v="${val}">${val}</b>${extra}<span class="kf">${foot}</span></button>`;
   $('kpis').innerHTML =
     tile('fire', 'Streak', cur, `Longest: <em>${best}</em>`) +
     tile('check', 'Sessions', total, first ? `Started: <em>${dayLabel(new Date(first.t))}</em>` : 'Start today') +
-    tile('clock', 'Usual time', at ? `${(at[0] % 12) || 12}:${String(at[1]).padStart(2, '0')}` : '—', at ? (at[0] < 12 ? 'AM' : 'PM') : 'No sessions yet') +
+    tile('clock', 'Usual time', at ? `${(at[0] % 12) || 12}:00` : '—', at ? `${at[0] < 12 ? 'AM' : 'PM'} · <em>${atN}</em> sessions start then` : 'No sessions yet') +
     tile('goal', 'Weekly goal', pct + '%', `${Math.round(wkMin)} of ${goal} min · tap to change`, `<span class="kbar"><i style="width:${pct}%"></i></span>`, 'id="goalTile"');
   countUp();
+  renderInsights();
   const rec = [...D.history].reverse().slice(0, 80);
   if (!rec.length) { $('records').innerHTML = '<div class="mute" style="padding:8px 4px">Your sessions will show up here.</div>'; return; }
   let html = '', curM = '';
@@ -1335,6 +1354,87 @@ $('progress').addEventListener('click', (e) => {
   else if (t.id === 'goalTile') { const G = [15, 30, 60, 90, 150], i = (G.indexOf(D.goal || 30) + 1) % G.length; D.goal = G[i]; persist(); renderProgress(); toast(`Weekly goal: ${D.goal} min`); }
 });
 $('week').addEventListener('click', () => show('progress'));
+
+// ---------- test data: six months of believable practice, tagged demo so it can be removed ----------
+function makeDemo(days = 180) {
+  let s = 20261206; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, pick = (a) => a[Math.floor(rnd() * a.length)];
+  const out = [], today = new Date(); today.setHours(0, 0, 0, 0);
+  const moodFor = (base) => { const x = rnd() + base; return x > 1.25 ? 'great' : x > 0.8 ? 'good' : x > 0.5 ? 'okay' : x > 0.3 ? 'tense' : 'low'; };
+  const add = (d, h, mi, name, mode, planned, base) => {
+    const t = new Date(d); t.setHours(h, mi, Math.floor(rnd() * 60));
+    const early = rnd() < 0.12, m = early ? planned * (0.3 + rnd() * 0.5) : planned * (0.95 + rnd() * 0.08);
+    out.push({ d: todayKey(t), m: Math.round(m * 100) / 100, mood: rnd() < 0.85 ? moodFor(base) : null, t: t.getTime(), n: name, k: mode, demo: true });
+  };
+  for (let i = days; i >= 0; i--) {
+    const d = new Date(today); d.setDate(today.getDate() - i);
+    const dow = (d.getDay() + 6) % 7, weekend = dow >= 5, growth = (days - i) / days; // habit gets steadier over time
+    if (i >= 62 && i <= 75) continue; // two weeks away travelling
+    const lift = 0.15 * growth;
+    if (!weekend && rnd() < 0.45 + 0.35 * growth) add(d, 7, 5 + Math.floor(rnd() * 50), 'Box breathing', 'breath', 5, 0.45 + lift); // weekday mornings
+    if (!weekend && rnd() < 0.3) add(d, 14 + Math.floor(rnd() * 3), Math.floor(rnd() * 60), pick(['Desk reset', 'Tide', 'Desk reset']), 'breath', pick([2, 3, 3, 4]), 0.35 + lift); // afternoon stress breaks
+    if (rnd() < (dow === 6 || dow === 3 ? 0.55 : 0.32)) add(d, 22 + Math.floor(rnd() * 2) - (rnd() < 0.3 ? 1 : 0), Math.floor(rnd() * 60), '4-7-8 Unwind', 'breath', 4, 0.6 + lift); // before bed
+    if (weekend && rnd() < 0.65) add(d, 9 + Math.floor(rnd() * 2), Math.floor(rnd() * 60), 'Quiet sit', 'med', pick([10, 10, 15, 20]), 0.7 + lift); // weekend sits
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+function demoSheet() {
+  const n = D.history.filter((h) => h.demo).length, sh = document.createElement('div'); sh.className = 'sheet';
+  sh.innerHTML = `<div role="dialog" aria-label="Test data"><h2 class="serif" style="margin:0;font-size:24px;font-weight:400">Test data</h2>
+    <p class="mute" style="margin:0">Adds six months of made-up sessions so you can see how the practice screens look with real use. They are tagged, so removing them leaves your own sessions alone.${n ? ` ${n} test sessions are loaded now.` : ''}</p>
+    <button class="btn pri" type="button" data-demo="add">${n ? 'Reload six months of test data' : 'Add six months of test data'}</button>
+    ${n ? '<button class="btn sec2" type="button" data-demo="del">Remove test data</button>' : ''}
+    <button class="btn sec2" type="button" data-demo="x">Close</button></div>`;
+  document.body.appendChild(sh);
+  sh.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-demo]'); if (e.target === sh || (b && b.dataset.demo === 'x')) { sh.remove(); return; } if (!b) return;
+    D.history = D.history.filter((h) => !h.demo);
+    if (b.dataset.demo === 'add') { D.history = [...D.history, ...makeDemo()].sort((a, c) => (a.t || 0) - (c.t || 0)); }
+    persist(); sh.remove(); renderProgress(); toast(b.dataset.demo === 'add' ? `Added ${D.history.filter((h) => h.demo).length} test sessions` : 'Test data removed');
+  });
+}
+{ let lp; const h = $('progress').querySelector('.bar h2');
+  h.style.touchAction = 'none'; h.addEventListener('contextmenu', (e) => e.preventDefault());
+  h.addEventListener('pointerdown', () => { lp = setTimeout(() => { if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {} demoSheet(); }, 650); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => h.addEventListener(ev, () => clearTimeout(lp))); }
+
+// ---------- insights: how you practise ----------
+function renderInsights() {
+  const H = D.history, el = $('insights');
+  if (H.length < 5) { el.innerHTML = '<div class="mute" style="padding:4px">After a few sessions you\'ll see your patterns here.</div>'; return; }
+  const by = (f) => { const m = {}; H.forEach((h) => { const k = f(h); if (k == null) return; (m[k] = m[k] || []).push(h); }); return m; };
+  const mins = (l) => l.reduce((a, h) => a + h.m, 0), good = (l) => { const r = l.filter((h) => h.mood); return r.length ? r.filter((h) => h.mood === 'great' || h.mood === 'good').length / r.length : 0; };
+  const timed = H.filter((h) => h.t);
+  // routines
+  const rt = Object.entries(by((h) => h.n || (h.k === 'med' ? 'Meditation' : 'Breathing'))).sort((a, b) => b[1].length - a[1].length);
+  const maxR = rt[0][1].length;
+  // time of day
+  const TOD = [['Morning', 5, 12], ['Afternoon', 12, 17], ['Evening', 17, 21], ['Night', 21, 29]];
+  const tod = TOD.map(([n, a, b]) => [n, timed.filter((h) => { let x = new Date(h.t).getHours(); if (x < 5) x += 24; return x >= a && x < b; })]);
+  const maxT = Math.max(1, ...tod.map((x) => x[1].length)), bestT = [...tod].sort((a, b) => b[1].length - a[1].length)[0];
+  // weekdays
+  const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const wd = WD.map((n, i) => [n, mins(timed.filter((h) => (new Date(h.t).getDay() + 6) % 7 === i))]), maxW = Math.max(1, ...wd.map((x) => x[1])), bestW = [...wd].sort((a, b) => b[1] - a[1])[0];
+  // calmest routine (needs at least 5 rated sessions)
+  const calmR = rt.filter(([, l]) => l.filter((h) => h.mood).length >= 5).map(([n, l]) => [n, good(l)]).sort((a, b) => b[1] - a[1]);
+  // mood trend: last 30 days vs the 30 before
+  const now = Date.now(), last = timed.filter((h) => now - h.t < 30 * 864e5), prev = timed.filter((h) => now - h.t >= 30 * 864e5 && now - h.t < 60 * 864e5);
+  const gl = good(last), gp = good(prev), delta = Math.round((gl - gp) * 100);
+  const early = H.filter((h) => h.n && h.k === 'breath').length ? Math.round(H.filter((h) => h.m < 1.5).length / H.length * 100) : 0;
+  const tot = mins(H), avg = tot / H.length;
+  const bar = (v, max, col) => `<span class="ibar"><i style="width:${Math.max(4, v / max * 100)}%;background:${col}"></i></span>`;
+  el.innerHTML = `
+    <div class="ins-hero"><div><b>${Math.floor(tot / 60)}h ${Math.round(tot % 60)}m</b><span>mindful time</span></div><div><b>${mmss(avg * 60)}</b><span>average session</span></div><div><b>${Math.round(good(H) * 100)}%</b><span>felt good after</span></div></div>
+    <div class="ins-card"><div class="ins-h"><span>What you practise</span><em>${rt.length} routines</em></div>
+      ${rt.slice(0, 5).map(([n, l]) => `<div class="ins-row"><span class="ins-n">${esc(n)}</span>${bar(l.length, maxR, '#FF6B8A')}<span class="ins-v">${l.length}</span></div>`).join('')}</div>
+    <div class="ins-card"><div class="ins-h"><span>When you practise</span><em>mostly ${bestT[0].toLowerCase()}</em></div>
+      <div class="ins-cols">${tod.map(([n, l]) => `<div><span class="ins-colb"><i style="height:${Math.max(6, l.length / maxT * 100)}%"></i></span><small>${n}</small><b>${l.length}</b></div>`).join('')}</div></div>
+    <div class="ins-card"><div class="ins-h"><span>Your week</span><em>${bestW[0]} is your biggest day</em></div>
+      <div class="ins-cols w7">${wd.map(([n, m]) => `<div><span class="ins-colb"><i style="height:${Math.max(6, m / maxW * 100)}%;background:${n === bestW[0] ? '#FF6B8A' : '#B8435F'}"></i></span><small>${n}</small><b>${Math.round(m)}</b></div>`).join('')}</div><div class="kf" style="text-align:center">minutes per weekday</div></div>
+    <div class="ins-card"><div class="ins-h"><span>How you feel after</span><em>share of great or good</em></div>
+      ${calmR.length ? calmR.map(([n, g]) => `<div class="ins-row"><span class="ins-n">${esc(n)}</span>${bar(g, 1, '#33C27A')}<span class="ins-v">${Math.round(g * 100)}%</span></div>`).join('') : '<div class="mute">Rate a few more sessions to compare.</div>'}
+      ${prev.length >= 5 && last.length >= 5 ? `<div class="ins-note">${delta >= 0 ? '↑' : '↓'} Last 30 days: <b>${Math.round(gl * 100)}%</b> felt good after, ${delta === 0 ? 'the same as' : `${Math.abs(delta)} points ${delta > 0 ? 'more than' : 'less than'}`} the month before.</div>` : ''}
+      ${early ? `<div class="ins-note">${early}% of sessions ended in under 90 seconds.</div>` : ''}</div>`;
+}
 
 show('home');
 }
