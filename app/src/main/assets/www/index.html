@@ -95,6 +95,25 @@ input[type=text]:focus{outline:2px solid var(--or1);border-color:transparent}
 .medtime output{font:300 64px/1 Fraunces,Georgia,serif;min-width:120px;text-align:center}
 .medtime small{display:block;text-align:center;font-size:14px;color:var(--mute)}
 .wave{width:100%;height:96px;display:block}
+/* scroll wheels */
+.wheels{position:relative;display:flex;justify-content:center;align-items:center;gap:4px;height:212px;user-select:none;-webkit-user-select:none}
+.whl{position:absolute;left:6px;right:6px;top:50%;height:52px;transform:translateY(-50%);border-radius:16px;background:var(--card);pointer-events:none}
+.wcol{position:relative;display:flex;align-items:center;gap:4px}
+.wcol>span{color:var(--mute);font-size:14px;width:30px}
+.wsep{position:relative;font:300 34px Fraunces,Georgia,serif;padding-bottom:6px}
+.wheel{height:212px;width:78px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;perspective:360px;outline:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel>div{height:52px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font:300 34px Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.wheel>.pad{height:80px;scroll-snap-align:none;cursor:default}
+.wheel:focus-visible{outline:2px solid var(--or1);border-radius:14px}
+/* sound path cards */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{border:2px solid transparent;background:var(--card);border-radius:22px;padding:8px 10px 12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:grid;gap:2px}
+.pcard[aria-pressed=true]{border-color:var(--paper);background:#34343A}
+.pcard svg{width:100%;aspect-ratio:1;display:block}
+.pcard b{font:400 19px Fraunces,Georgia,serif}
+.pcard small{color:var(--mute);font-size:12.5px;line-height:1.3}
 /* session */
 #session{gap:10px}
 .ph{text-align:center;display:grid;gap:0}
@@ -185,16 +204,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or1);outline-of
     <div class="panel" style="padding:12px 12px 4px"><svg class="wave" id="wave" viewBox="0 0 320 96" role="img" aria-label="Your breathing pattern"></svg><div class="mute" style="text-align:center;padding-bottom:8px" id="cycleTxt"></div></div>
     <div class="panel" id="steppers"></div>
     <div class="panel">
-      <div class="row"><span style="font-weight:500">Session length</span><div class="step" style="gap:8px"><button class="pm" type="button" data-len="-1" aria-label="Shorter">−</button><output id="lenOut" class="serif" style="font-size:22px;min-width:76px;text-align:center"></output><button class="pm" type="button" data-len="1" aria-label="Longer">+</button></div></div>
-      <div class="lbl">Sound path</div>
-      <div class="chips" id="paths"></div>
+      <div class="row"><span style="font-weight:500">Session length</span><span class="mute" id="lenTxt"></span></div>
+      <div class="wheels" id="lenWheels"></div>
+    </div>
+    <div class="panel">
+      <div class="row"><span style="font-weight:500">Sound path</span><span class="mute">where you'll hear it</span></div>
+      <div class="pgrid" id="paths"></div>
       <div class="mute" id="pathTxt"></div>
     </div>
   </div>
 
   <div id="bMed" hidden style="display:grid;gap:14px">
     <div class="panel">
-      <div class="medtime"><button class="pm" type="button" data-med="-1" aria-label="Fewer minutes">−</button><div><output id="medOut">10</output><small>minutes</small></div><button class="pm" type="button" data-med="1" aria-label="More minutes">+</button></div>
+      <div class="row"><span style="font-weight:500">Sit for</span><span class="mute" id="medTxt"></span></div>
+      <div class="wheels" id="medWheels"></div>
       <div class="chips" id="medQuick" style="justify-content:center"></div>
     </div>
     <div class="panel">
@@ -292,7 +315,8 @@ const byId = (id) => allRoutines().find((r) => r.id === id) || PRESETS[0];
 const cycleLen = (r) => r.in + r.h1 + r.out + r.h2;
 const techText = (r) => r.mode === 'med' ? (r.bell ? `Bell every ${r.bell} min` : 'Silent sit') :
   [['In', r.in], ['Hold', r.h1], ['Out', r.out], ['Hold', r.h2]].filter((x) => x[1] > 0).map((x) => fmt(x[1])).join(' · ');
-const lenText = (r) => r.mode === 'med' ? r.medMin + ' min' : r.min + ' min';
+const fmtLen = (mins) => { const s = Math.round(mins * 60), m = Math.floor(s / 60), r = s % 60; return !r ? `${m} min` : !m ? `${r} sec` : `${m}:${String(r).padStart(2, '0')} min`; };
+const lenText = (r) => fmtLen(r.mode === 'med' ? r.medMin : r.min);
 
 // ---------- characters ----------
 const PAL = { or: ['#FFC48A', '#FF7A1A'], li: ['#E2D6FF', '#9B7BEA'], bl: ['#A9C0FF', '#3563E9'], pk: ['#FFD0E4', '#EE6FA8'], gr: ['#9BE8BE', '#22A866'], ye: ['#FFE39A', '#F5B400'] };
@@ -336,7 +360,7 @@ function renderHome() {
   $('tBreathBlob').innerHTML = blob('li');
   const cust = D.routines.filter((r) => r.mode === 'breath').pop() || B;
   $('tTimerBars').innerHTML = bars([cust.in, cust.h1, cust.out, cust.h2, cust.in, cust.h1, cust.out]);
-  $('tMedMin').textContent = (D.routines.filter((r) => r.mode === 'med').pop() || PRESETS[3]).medMin + ' min';
+  $('tMedMin').textContent = fmtLen((D.routines.filter((r) => r.mode === 'med').pop() || PRESETS[3]).medMin);
   $('tMedBars').innerHTML = bars([3, 5, 4, 7, 6, 8, 5]);
   { const lv = LAYERS.map((l) => D.mix.levels[l.k] || 0); let d = ''; lv.forEach((v, i) => { const x = 6 + i * 288 / 7, y = 50 - v * 44; d += (i ? ` S${(x - 18).toFixed(1)} ${y.toFixed(1)} ` : 'M') + `${x.toFixed(1)} ${y.toFixed(1)}`; }); $('tStudioWave').setAttribute('d', d); $('tStudio').textContent = D.mix.name === 'My mix' ? 'Shape your own ambience and music' : `${D.mix.name} · ${SCALES[D.mix.scale][0]}`; }
   $('rows').innerHTML = allRoutines().map((r) => `<div class="rt"><button class="go" type="button" data-run="${esc(r.id)}">
@@ -359,7 +383,7 @@ function renderBuilder(full) {
   $('bBreath').hidden = !isB; $('bMed').hidden = isB;
   if (full) {
     $('steppers').innerHTML = STEPS.map(([k, l, c]) => `<div class="step"><span class="dot" style="background:${c}"></span><label>${l}</label><button class="pm" type="button" data-st="${k}" data-d="-0.5" aria-label="Less ${l}">−</button><output id="o_${k}"></output><button class="pm" type="button" data-st="${k}" data-d="0.5" aria-label="More ${l}">+</button></div>`).join('');
-    $('paths').innerHTML = chipHTML(Object.entries(PATHS).map(([k, v]) => [k, v[0]]), B.path, 'path');
+    buildWheels();
     $('scapes').innerHTML = chipHTML(SCAPES.map((s) => [s, s]), B.scape, 'scape');
     $('bells').innerHTML = chipHTML([[0, 'Off'], [1, 'Every 1 min'], [2, 'Every 2 min'], [5, 'Every 5 min']], B.bell, 'bell');
     $('medQuick').innerHTML = chipHTML([5, 10, 15, 20, 30].map((m) => [m, m + ' min']), B.medMin, 'mq');
@@ -370,12 +394,14 @@ function renderBuilder(full) {
   document.querySelectorAll('[data-bell]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.bell === B.bell));
   document.querySelectorAll('[data-mq]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.mq === B.medMin));
   $('pathTxt').textContent = PATHS[B.path][1];
-  $('lenOut').textContent = B.min + ' min';
-  $('medOut').textContent = B.medMin;
+  $('lenTxt').textContent = fmtLen(B.min);
+  $('medTxt').textContent = fmtLen(B.medMin);
+  syncWheels();
+  if (isB) buildPaths();
   $('anchorTog').setAttribute('aria-pressed', B.anchor);
   $('voiceTog').setAttribute('aria-pressed', D.voice);
   const cl = cycleLen(B);
-  $('cycleTxt').textContent = `${fmt(cl)} s per breath · ${(60 / cl).toFixed(1)} breaths a minute · ${Math.max(1, Math.round(B.min * 60 / cl))} cycles`;
+  $('cycleTxt').textContent = `${fmt(cl)} s per breath · ${(60 / cl).toFixed(1)} breaths a minute · ${((n) => n + (n === 1 ? " cycle" : " cycles"))(Math.max(1, Math.round(B.min * 60 / cl)))}`;
   drawWave();
 }
 function drawWave() {
@@ -393,13 +419,94 @@ function drawWave() {
   $('wave').innerHTML = `<path d="M${L} ${bot}H${Rr}" stroke="#333338" stroke-dasharray="3 5"/>${parts}<circle r="8" fill="#FFF" opacity=".95">${calm ? '' : `<animateMotion dur="${cl}s" repeatCount="indefinite" path="${d}" keyPoints="${kp}" keyTimes="${kt}" calcMode="linear"/>`}</circle>`;
   if (calm) $('wave').lastElementChild.setAttribute('cx', L), $('wave').lastElementChild.setAttribute('cy', bot);
 }
+// ---------- scroll wheels (min : sec) ----------
+const IH = 52;
+function Wheel(el, vals, label, onChange) {
+  el.innerHTML = `<div class="pad"></div>${vals.map((v) => `<div>${String(v).padStart(2, '0')}</div>`).join('')}<div class="pad"></div>`;
+  el.tabIndex = 0; el.setAttribute('role', 'spinbutton'); el.setAttribute('aria-label', label);
+  const items = [...el.children].slice(1, -1);
+  let idx = -1, live = -1, tm, raf;
+  const paint = () => { const c = el.scrollTop / IH; items.forEach((it, i) => { const o = i - c, d = Math.min(2.6, Math.abs(o)); it.style.opacity = (1 - d * 0.3).toFixed(2); it.style.transform = `rotateX(${(-o * 20).toFixed(1)}deg) scale(${(1 - d * 0.1).toFixed(3)})`; }); };
+  const settle = () => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(el.scrollTop / IH))); if (i !== idx) { idx = i; el.setAttribute('aria-valuenow', vals[i]); onChange(vals[i]); } };
+  el.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(paint);
+    const i = Math.round(el.scrollTop / IH); if (i !== live) { live = i; if (navigator.vibrate) try { navigator.vibrate(4); } catch (e) {} }
+    clearTimeout(tm); tm = setTimeout(settle, 110);
+  }, { passive: true });
+  items.forEach((it, i) => it.addEventListener('click', () => el.scrollTo({ top: i * IH, behavior: 'smooth' })));
+  el.addEventListener('keydown', (e) => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { el.scrollTo({ top: Math.max(0, Math.min(vals.length - 1, idx + d)) * IH, behavior: 'smooth' }); e.preventDefault(); } });
+  return {
+    set(v) {
+      let i = vals.indexOf(v); if (i < 0) i = vals.reduce((b, x, j) => Math.abs(x - v) < Math.abs(vals[b] - v) ? j : b, 0);
+      idx = live = i; el.setAttribute('aria-valuenow', vals[i]);
+      if (Math.abs(el.scrollTop - i * IH) > 1) el.scrollTop = i * IH;
+      paint();
+    }
+  };
+}
+const range = (a, b, s = 1) => { const o = []; for (let v = a; v <= b; v += s) o.push(v); return o; };
+const SECS = range(0, 55, 5);
+let WH = null;
+function wheelPair(host, maxMin, key, minSecs) {
+  host.innerHTML = `<div class="whl"></div><div class="wcol"><div class="wheel"></div><span>min</span></div><div class="wsep">:</div><div class="wcol"><div class="wheel"></div><span>sec</span></div>`;
+  const [wm, ws] = host.querySelectorAll('.wheel');
+  const split = () => { const s = Math.round(B[key] * 60); return [Math.floor(s / 60), s % 60]; };
+  const apply = (m, s) => { let t = m * 60 + s; if (t < minSecs) t = minSecs; B[key] = t / 60; renderBuilder(); };
+  const pair = {
+    m: Wheel(wm, range(0, maxMin), 'Minutes', (m) => apply(m, split()[1])),
+    s: Wheel(ws, SECS, 'Seconds', (s) => apply(split()[0], s)),
+    sync() { const [m, s] = split(); pair.m.set(m); pair.s.set(Math.round(s / 5) * 5); }
+  };
+  return pair;
+}
+function buildWheels() { WH = { len: wheelPair($('lenWheels'), 60, 'min', 10), med: wheelPair($('medWheels'), 90, 'medMin', 30) }; }
+function syncWheels() { if (!WH) return; (B.mode === 'breath' ? WH.len : WH.med).sync(); }
+
+// ---------- sound path cards: a little map of where the sound travels ----------
+const PSHORT = { square: 'Around your head, edge by edge', rise: 'Up over you, then away behind', tide: 'Out to both ears and back', still: 'Stays in front, just breathes' };
+const HEAD_TOP = '<ellipse rx="8" ry="10" fill="#4A4A52"/><path d="M-3 -9 0 -14 3 -9z" fill="#4A4A52"/><ellipse cx="-8.5" rx="2" ry="3.4" fill="#4A4A52"/><ellipse cx="8.5" rx="2" ry="3.4" fill="#4A4A52"/><rect x="-9" y="-6" width="18" height="3.4" rx="1.7" fill="#141416"/>';
+const HEAD_SIDE = '<line x1="-54" x2="54" y1="0" y2="0" stroke="#3A3A40" stroke-dasharray="2 5"/><circle r="10" fill="#4A4A52"/><path d="M9 -3 14 1 9 4z" fill="#4A4A52"/><rect x="2" y="-5" width="11" height="3.4" rx="1.7" fill="#141416"/><text x="52" y="-5" text-anchor="end" fill="#77777F" font-size="7" font-family="Inter, sans-serif">front</text>';
+function pathMap(k, [az, el, d]) {
+  if (k === 'rise') return [Math.cos(el * R) * Math.cos(az * R) * d, -Math.sin(el * R) * d + 0.35 * Math.cos(el * R) * Math.sin(az * R) * d];
+  return [Math.cos(el * R) * Math.sin(az * R) * d, -Math.cos(el * R) * Math.cos(az * R) * d];
+}
+let PC = {}, pathLooping = false;
+function buildPaths() {
+  PC = {};
+  $('paths').innerHTML = Object.keys(PATHS).map((k) => {
+    const r = { ...B, path: k }, ph = phasesFor(r), s = { r }, N = 24, trails = [];
+    ph.forEach((p) => { for (let i = 0; i <= N; i++) polarAt(s, p, i / N).forEach((pl, vi) => { ((trails[vi] = trails[vi] || {})[p.k] = trails[vi][p.k] || []).push(pathMap(k, pl)); }); });
+    const ext = Math.max(0.5, ...trails.flatMap((t) => Object.values(t).flat()).map((q) => Math.hypot(q[0], q[1])));
+    const sc = (k === 'rise' ? 50 : 46) / ext;
+    PC[k] = { ph, s, sc, cl: ph.reduce((a, p) => a + p.d, 0) };
+    const lines = trails.map((t) => Object.entries(t).map(([pk, pts]) => `<polyline points="${pts.map((q) => `${(q[0] * sc).toFixed(1)},${(q[1] * sc).toFixed(1)}`).join(' ')}" fill="none" stroke="${KCOL[pk]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`).join('')).join('');
+    const dots = trails.map((_, vi) => `<circle class="pg" data-v="${vi}" r="10" fill="#fff" opacity=".18"/><circle class="pd" data-v="${vi}" r="5" fill="#fff"/>`).join('');
+    return `<button class="pcard" type="button" data-path="${k}" aria-pressed="${k === B.path}"><svg viewBox="-60 -60 120 120" aria-hidden="true">${k === 'rise' ? HEAD_SIDE : HEAD_TOP}${lines}${dots}</svg><b>${PATHS[k][0]}</b><small>${PSHORT[k]}</small></button>`;
+  }).join('');
+  if (!pathLooping) { pathLooping = true; requestAnimationFrame(pathLoop); }
+}
+function pathLoop() {
+  if ($('builder').hidden || B.mode !== 'breath') { pathLooping = false; return; }
+  const now = calm ? 0 : performance.now() / 1000;
+  document.querySelectorAll('.pcard').forEach((card) => {
+    const k = card.dataset.path, c = PC[k]; if (!c) return;
+    let t = now % c.cl, i = 0; while (i < c.ph.length - 1 && t >= c.ph[i].d) { t -= c.ph[i].d; i++; }
+    const p = c.ph[i], pr = Math.min(1, t / p.d), lv = levelAt(p.k, pr), col = KCOL[p.k];
+    polarAt(c.s, p, pr).forEach((pl, vi) => {
+      const [x, y] = pathMap(k, pl), el = k === 'rise' ? 0 : pl[1] / 90;
+      const d = card.querySelector(`.pd[data-v="${vi}"]`), g = card.querySelector(`.pg[data-v="${vi}"]`); if (!d) return;
+      const r = (4 + 3 * lv) * (1 + Math.max(-0.3, Math.min(0.5, el)));
+      d.setAttribute('cx', (x * c.sc).toFixed(1)); d.setAttribute('cy', (y * c.sc).toFixed(1)); d.setAttribute('r', r.toFixed(1));
+      g.setAttribute('cx', (x * c.sc).toFixed(1)); g.setAttribute('cy', (y * c.sc).toFixed(1)); g.setAttribute('r', (r * 1.8).toFixed(1)); g.setAttribute('fill', col); g.setAttribute('opacity', (0.15 + 0.3 * lv).toFixed(2));
+    });
+  });
+  requestAnimationFrame(pathLoop);
+}
 $('seg').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { B.mode = b.dataset.mode; renderBuilder(); } });
 $('builder').addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.st) { const s = STEPS.find((q) => q[0] === t.dataset.st); B[s[0]] = Math.min(s[4], Math.max(s[3], B[s[0]] + +t.dataset.d)); replay($('o_' + s[0]), 'nudge'); renderBuilder(); }
-  else if (t.dataset.len) { B.min = Math.min(60, Math.max(1, B.min + +t.dataset.len)); replay($('lenOut'), 'nudge'); renderBuilder(); }
-  else if (t.dataset.med) { B.medMin = Math.min(90, Math.max(1, B.medMin + +t.dataset.med)); replay($('medOut'), 'nudge'); renderBuilder(); }
-  else if (t.dataset.mq) { B.medMin = +t.dataset.mq; replay($('medOut'), 'nudge'); renderBuilder(); }
+  else if (t.dataset.mq) { B.medMin = +t.dataset.mq; renderBuilder(); }
   else if (t.dataset.path) { B.path = t.dataset.path; renderBuilder(); }
   else if (t.dataset.scape) { B.scape = t.dataset.scape; renderBuilder(); }
   else if (t.dataset.bell !== undefined) { B.bell = +t.dataset.bell; renderBuilder(); }
@@ -407,7 +514,7 @@ $('builder').addEventListener('click', (e) => {
   else if (t.id === 'voiceTog') { D.voice = !D.voice; persist(); renderBuilder(); }
 });
 function builderRoutine() {
-  const name = $('rName').value.trim() || (B.mode === 'med' ? `Sit ${B.medMin} min` : `My breath ${techText(B)}`);
+  const name = $('rName').value.trim() || (B.mode === 'med' ? `Sit ${fmtLen(B.medMin)}` : `My breath ${techText(B)}`);
   return B.mode === 'med' ? { id: 'c' + Date.now(), name, mode: 'med', medMin: B.medMin, bell: B.bell, anchor: B.anchor, scape: B.scape, icon: 'pk' }
     : { id: 'c' + Date.now(), name, mode: 'breath', in: B.in, h1: B.h1, out: B.out, h2: B.h2, path: B.path, min: B.min, scape: B.scape, icon: 'gr' };
 }
@@ -442,8 +549,37 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 // ---------- audio ----------
 let ctx, master, bedNodes = [], sess = null, muted = false;
 function ensureCtx() {
-  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); const comp = ctx.createDynamicsCompressor(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(comp); comp.connect(ctx.destination); }
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+    master = ctx.createGain(); master.gain.value = 0.9;
+    // Mastering chain tuned for open-ear glasses speakers: no deep bass (wastes headroom, rattles),
+    // less low-mid mud, a touch of presence, softened hiss, gentle glue compression, then a limiter.
+    const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 110, Q: 0.6 });
+    const mud = new BiquadFilterNode(ctx, { type: 'peaking', frequency: 300, Q: 0.9, gain: -3 });
+    const pres = new BiquadFilterNode(ctx, { type: 'peaking', frequency: 2300, Q: 0.8, gain: 2 });
+    const air = new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 7000, gain: -4 });
+    const glue = new DynamicsCompressorNode(ctx, { threshold: -22, knee: 18, ratio: 2.5, attack: 0.02, release: 0.35 });
+    const make = ctx.createGain(); make.gain.value = 1.35;
+    const lim = new DynamicsCompressorNode(ctx, { threshold: -2, knee: 0, ratio: 20, attack: 0.002, release: 0.12 });
+    // A soft hall: everything sits in the same warm space instead of floating dry.
+    const send = ctx.createGain(), verb = new ConvolverNode(ctx, { buffer: hallIR(3.2) }), dark = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 4200 }), ret = ctx.createGain();
+    send.gain.value = 0.3; ret.gain.value = 0.85;
+    master.connect(hp); master.connect(send); send.connect(verb); verb.connect(dark); dark.connect(ret); ret.connect(hp);
+    hp.connect(mud); mud.connect(pres); pres.connect(air); air.connect(glue); glue.connect(make); make.connect(lim); lim.connect(ctx.destination);
+  }
   if (ctx.state === 'suspended') ctx.resume();
+}
+function hallIR(secs) {
+  const sr = ctx.sampleRate, n = Math.floor(sr * secs), b = ctx.createBuffer(2, n, sr), pre = Math.floor(sr * 0.018);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c); let lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, k = 0.55 - 0.45 * Math.min(1, t / secs); // the tail gets darker as it fades
+      lp += ((Math.random() * 2 - 1) - lp) * k;
+      d[i] = i < pre ? 0 : lp * Math.exp(-6.2 * t / secs);
+    }
+  }
+  return b;
 }
 function noiseBuf(ch, secs) {
   const b = ctx.createBuffer(ch, ctx.sampleRate * secs, ctx.sampleRate);
@@ -455,9 +591,13 @@ const xyz = (az, el, d) => [Math.cos(el * R) * Math.sin(az * R) * d, Math.sin(el
 function panner(pos) { const p = new PannerNode(ctx, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1, rolloffFactor: 0.6 }); if (pos) { if (p.positionX) { p.positionX.value = pos[0]; p.positionY.value = pos[1]; p.positionZ.value = pos[2]; } else p.setPosition(...pos); } return p; }
 function chime(polar, f, t, vol = 0.3, decay = 2.6) {
   const pn = panner(xyz(...polar)); pn.connect(master);
-  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t + decay);
-  [[f, 1], [f * 2.76, 0.25], [f * 5.4, 0.08]].forEach(([fr, a]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = fr; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + decay + 0.2); });
-  g.connect(pn);
+  const g = ctx.createGain(); g.gain.value = vol * 0.62; g.connect(pn);
+  // bell-like: a slightly detuned pair for shimmer, upper partials die away first
+  [[f, 1, 1], [f * 1.0028, 0.55, 0.95], [f * 2.76, 0.22, 0.42], [f * 5.4, 0.06, 0.2], [f * 0.5, 0.1, 0.7]].forEach(([fr, a, dl]) => {
+    const o = ctx.createOscillator(), og = ctx.createGain(), end = t + decay * dl;
+    o.frequency.value = fr; og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(a, t + 0.008); og.gain.exponentialRampToValueAtTime(Math.max(1e-4, a * 0.001), end);
+    o.connect(og); og.connect(g); o.start(t); o.stop(end + 0.05);
+  });
 }
 // ---------- ambience + instrumental engine ----------
 const LAYERS = [
@@ -517,8 +657,8 @@ function Ambience(levels, scaleKey, sync, place) {
     o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(L.tanpura.g); o.start(t); o2.start(t); o.stop(t + 4.6); o2.stop(t + 4.6);
   };
   const tine = (f, t, vol = 0.2) => { // kalimba
-    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0005, t + 2);
-    [[f, 1], [f * 3.01, 0.18], [f * 5.9, 0.05]].forEach(([fr, a]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = fr; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + 2.1); });
+    const g = ctx.createGain(); g.gain.value = vol;
+    [[f, 1, 2.2], [f * 3.01, 0.2, 0.6], [f * 5.9, 0.06, 0.25]].forEach(([fr, a, dl]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = fr; og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(a, t + 0.004); og.gain.exponentialRampToValueAtTime(Math.max(1e-4, a * 0.001), t + dl); o.connect(og); og.connect(g); o.start(t); o.stop(t + dl + 0.05); });
     g.connect(L.kalimba.g); L.kalimba.hit = t;
   };
   const bowl = (t) => {
@@ -768,11 +908,22 @@ function phasesFor(r) {
   }[r.path];
   const list = []; let prev = null;
   ['in', 'h1', 'out', 'h2'].forEach((k) => { if (r[k] > 0) { const [a, b, w] = T[k]; list.push({ k, d: r[k], a: prev && k !== 'in' ? prev : a, b, w }); prev = b; } });
+  if (r.path === 'square') { // always walk all four edges: a skipped hold's edge joins the breath before it
+    const n = { in: r.h1 > 0 ? 1 : 2, h1: 1, out: r.h2 > 0 ? 1 : 2, h2: 1 }; let c = 0;
+    const SW = { in: 'rising on your left', h1: 'crossing in front', out: 'falling on your right', h2: 'resting behind you' };
+    list.forEach((p) => { p.sq = [c, n[p.k]]; c += n[p.k]; p.w = n[p.k] === 2 ? (p.k === 'in' ? 'up your left and across the front' : 'down your right and behind you') : SW[p.k]; });
+  }
   return list;
 }
+const SQC = [[-135, 0, 1.7], [-45, 20, 1.7], [45, 20, 1.7], [135, 0, 1.7]]; // back-left, front-left, front-right, back-right
 const ease = (p) => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
 function polarAt(s, ph, p) {
   const e = s.r.path === 'rise' && ph.k === 'h1' ? p : ease(p);
+  if (s.r.path === 'square' && ph.sq) { // straight edges between four corners, so it really is a square around you
+    const u = ph.sq[0] + ph.sq[1] * e, i = Math.min(3, Math.floor(u)), fr = u - i;
+    const A = xyz(...SQC[i % 4]), Bq = xyz(...SQC[(i + 1) % 4]), q = A.map((x, j) => x + (Bq[j] - x) * fr), d = Math.hypot(...q) || 0.01;
+    return [[Math.atan2(q[0], -q[2]) / R, Math.asin(q[1] / d) / R, d]];
+  }
   const v = [0, 1, 2].map((i) => ph.a[i] + (ph.b[i] - ph.a[i]) * e);
   return s.r.path === 'tide' ? [v, [-v[0], v[1], v[2]]] : [v];
 }
@@ -793,16 +944,22 @@ function startSession(r) {
     for (let c = 0; c < n; c++) ph.forEach((p, i) => { list.push({ t, ph: p, i, c }); t += p.d; });
     Object.assign(s, { list, total: t, cycles: n });
     const src = ctx.createBufferSource(); src.buffer = noiseBuf(1, 4); src.loop = true;
-    const bp = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: 500, Q: 0.8 }), nz = ctx.createGain(), pad = ctx.createGain(); nz.gain.value = 0; pad.gain.value = 0;
-    const oscs = [[220, 'sine', 0.5], [330, 'sine', 0.3], [440.6, 'triangle', 0.12]].map(([f, ty, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = ty; o.frequency.value = f; g.gain.value = a; o.connect(g); g.connect(pad); o.start(t0); return o; });
-    src.connect(bp); bp.connect(nz);
-    const pans = (r.path === 'tide' ? [0, 1] : [0]).map(() => { const p = panner(); nz.connect(p); pad.connect(p); p.connect(master); return p; });
+    // Breath: noise shaped like air through the mouth (a soft body plus a moving "vowel" formant)
+    // that swells only while air moves, over a warm D-major pad whose filter opens as you fill.
+    const bp = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: 600, Q: 1.3 }), body = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 750, Q: 0.5 }), bodyG = ctx.createGain();
+    const nz = ctx.createGain(), pad = ctx.createGain(), padLP = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 600, Q: 0.8 });
+    nz.gain.value = 0; pad.gain.value = 0; bodyG.gain.value = 0.6;
+    const oscs = [[293.66, 'sine', 0.4], [293.66 * 1.0035, 'sine', 0.22], [369.99, 'sine', 0.14], [440, 'sine', 0.26], [587.33, 'triangle', 0.08], [220, 'triangle', 0.16]].map(([f, ty, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = ty; o.frequency.value = f; g.gain.value = a; o.connect(g); g.connect(pad); o.start(t0); return o; });
+    src.connect(bp); bp.connect(nz); src.connect(body); body.connect(bodyG); bodyG.connect(nz); pad.connect(padLP);
+    const pans = (r.path === 'tide' ? [0, 1] : [0]).map(() => { const p = panner(); nz.connect(p); padLP.connect(p); p.connect(master); return p; });
     src.start(t0);
     const N = 20;
     list.forEach((ev) => { for (let k = 0; k <= N; k++) {
       const p = k / N, at = t0 + ev.t + ev.ph.d * p, pol = polarAt(s, ev.ph, p), lv = levelAt(ev.ph.k, p), f = k === 0 && ev.t === 0 ? 'setValueAtTime' : 'linearRampToValueAtTime';
+      const moving = ev.ph.k === 'in' || ev.ph.k === 'out', flow = moving ? Math.pow(Math.sin(Math.PI * Math.min(1, p * 1.08)), 0.7) * (ev.ph.k === 'in' ? 1 : 0.85) : 0;
       pans.forEach((pn, vi) => { const v = xyz(...pol[vi]); if (pn.positionX) { pn.positionX[f](v[0], at); pn.positionY[f](v[1], at); pn.positionZ[f](v[2], at); } });
-      nz.gain[f](0.9 * lv, at); pad.gain[f](0.06 + 0.12 * lv, at); bp.frequency[f](280 + 1600 * lv * lv + (pol[0][1] > 30 ? 400 : 0), at);
+      nz.gain[f](0.015 + 0.55 * flow, at); pad.gain[f](0.05 + 0.11 * lv, at); padLP.frequency[f](420 + 2600 * lv * lv, at);
+      bp.frequency[f]((ev.ph.k === 'in' ? 450 : 380) + 1300 * lv * lv + (pol[0][1] > 30 ? 350 : 0), at);
     } });
     const tEnd = t0 + t; nz.gain.linearRampToValueAtTime(0, tEnd + 2.5); pad.gain.linearRampToValueAtTime(0, tEnd + 2.5); src.stop(tEnd + 3); oscs.forEach((o) => o.stop(tEnd + 3));
     s.nodes = [src, ...oscs]; s.gains = [nz.gain, pad.gain];
